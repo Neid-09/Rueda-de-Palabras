@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- ============================================================
+       Ruleta de Vocabulario en Inglés
+       Autor: Neider Guindigua
+       Descripción: Aplicación web interactiva para práctica de
+                    pronunciación de vocabulario en inglés con
+                    reconocimiento y síntesis de voz.
+       © 2026 Neider Guindigua. Todos los derechos reservados.
+  ============================================================ -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Ruleta de Vocabulario en Inglés – Práctica interactiva de pronunciación con reconocimiento de voz y síntesis de voz del navegador." />
+  <meta name="author" content="Neider Guindigua" />
+  <title>Ruleta de Vocabulario en Inglés | Neider Guindigua</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Hoja de estilos principal -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       CABECERA DE LA APLICACIÓN
+  ============================================================ -->
+  <header class="app-header">
+    <div class="header-content">
+      <div class="header-badge">🎓 English Practice</div>
+      <h1 class="app-title">
+        <span class="title-icon">🎡</span>
+        Ruleta de Vocabulario
+        <span class="title-sub">en Inglés</span>
+      </h1>
+      <p class="app-subtitle">Gira la ruleta, escucha y pronuncia la palabra</p>
+    </div>
+
+    <!-- Panel de puntaje -->
+    <div class="score-panel" id="scorePanel" role="region" aria-label="Panel de puntaje">
+      <div class="score-item score-total">
+        <span class="score-value" id="scoreTotal">0</span>
+        <span class="score-label">Puntos</span>
+      </div>
+      <div class="score-divider"></div>
+      <div class="score-item score-correct">
+        <span class="score-value" id="scoreCorrect">0</span>
+        <span class="score-label">✅ Aciertos</span>
+      </div>
+      <div class="score-divider"></div>
+      <div class="score-item score-error">
+        <span class="score-value" id="scoreError">0</span>
+        <span class="score-label">❌ Errores</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       ÁREA PRINCIPAL
+  ============================================================ -->
+  <main class="app-main">
+
+    <!-- Sección de la ruleta -->
+    <section class="roulette-section" aria-label="Ruleta de palabras">
+
+      <!-- Flecha indicadora -->
+      <div class="wheel-pointer" aria-hidden="true">
+        <div class="pointer-arrow">▼</div>
+      </div>
+
+      <!-- Canvas de la ruleta -->
+      <div class="wheel-wrapper">
+        <canvas id="rouletteCanvas" width="500" height="500"
+                role="img" aria-label="Ruleta de vocabulario en inglés"></canvas>
+        <!-- Brillo central decorativo -->
+        <div class="wheel-center-glow" aria-hidden="true"></div>
+      </div>
+
+      <!-- Botón de giro -->
+      <button id="spinBtn" class="spin-button" aria-label="Girar ruleta">
+        <span class="spin-btn-icon">🎲</span>
+        <span class="spin-btn-text">¡GIRAR!</span>
+        <span class="spin-btn-glow" aria-hidden="true"></span>
+      </button>
+    </section>
+
+    <!-- Sección de palabra y pronunciación -->
+    <section class="word-section" aria-label="Práctica de pronunciación">
+
+      <!-- Tarjeta de palabra seleccionada -->
+      <div class="word-card" id="wordCard" aria-live="polite">
+        <div class="word-card-inner">
+          <p class="word-card-hint">Gira la ruleta para comenzar</p>
+          <h2 class="selected-word" id="selectedWord" aria-label="Palabra seleccionada"></h2>
+          <p class="word-translation" id="wordTranslation"></p>
+        </div>
+      </div>
+
+      <!-- Controles de pronunciación -->
+      <div class="pronunciation-controls" id="pronunciationControls">
+
+        <!-- Botón: escuchar pronunciación -->
+        <button id="listenBtn" class="control-btn btn-listen" disabled
+                aria-label="Escuchar pronunciación de la palabra">
+          <span class="btn-icon">🔊</span>
+          <span>Escuchar</span>
+        </button>
+
+        <!-- Botón: grabar pronunciación -->
+        <button id="recordBtn" class="control-btn btn-record" disabled
+                aria-label="Grabar mi pronunciación">
+          <span class="btn-icon">🎤</span>
+          <span id="recordBtnText">Pronunciar</span>
+        </button>
+
+      </div>
+
+      <!-- Indicador de estado del micrófono -->
+      <div class="mic-status" id="micStatus" aria-live="assertive" aria-atomic="true">
+        <div class="mic-waves" id="micWaves" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <p class="mic-status-text" id="micStatusText"></p>
+      </div>
+
+      <!-- Panel de retroalimentación -->
+      <div class="feedback-panel" id="feedbackPanel" aria-live="polite" aria-atomic="true">
+        <div class="feedback-icon" id="feedbackIcon"></div>
+        <p class="feedback-message" id="feedbackMessage"></p>
+        <p class="feedback-detail" id="feedbackDetail"></p>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       HISTORIAL DE INTENTOS
+  ============================================================ -->
+  <section class="history-section" id="historySection" aria-label="Historial de intentos">
+    <h2 class="history-title">📋 Historial de Intentos</h2>
+    <div class="history-list" id="historyList" role="list">
+      <p class="history-empty" id="historyEmpty">Aún no hay intentos registrados.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PIE DE PÁGINA / COPYRIGHT
+  ============================================================ -->
+  <footer class="app-footer" role="contentinfo">
+    <p>© 2026 <strong>Neider Guindigua</strong> — Ruleta de Vocabulario en Inglés</p>
+    <p class="footer-tech">Desarrollado con HTML5 · CSS3 · JavaScript · Web Speech API</p>
+  </footer>
+
+  <!-- ============================================================
+       MODAL: RESULTADO DESTACADO
+  ============================================================ -->
+  <div class="result-modal" id="resultModal" role="dialog" aria-modal="true"
+       aria-labelledby="modalTitle" hidden>
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-content">
+      <div class="modal-emoji" id="modalEmoji"></div>
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <p class="modal-body" id="modalBody"></p>
+      <button class="modal-close-btn" id="modalCloseBtn" aria-label="Cerrar resultado">
+        Continuar
+      </button>
+    </div>
+  </div>
+
+  <!-- Script principal de la aplicación -->
+  <script src="js/app.js"></script>
+</body>
+</html>
